@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 4 – Interactive Climate Travel Portal</title>
+  <meta name="description" content="An immersive interactive portal showcasing 5 world climate ecosystems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #060a10;
+      --card: #0d1420;
+      --border: rgba(255,255,255,0.07);
+      --text: #e2e8f0;
+      --muted: #718096;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 2rem; border-bottom: 1px solid var(--border);
+      background: rgba(6,10,16,.92); backdrop-filter: blur(14px);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    }
+    nav a {
+      text-decoration: none; color: var(--muted); font-size: .85rem;
+      display: flex; align-items: center; gap: .4rem;
+      background: rgba(255,255,255,.06); border: 1px solid var(--border);
+      border-radius: 100px; padding: .5rem 1rem; transition: color .2s;
+    }
+    nav a:hover { color: var(--text); }
+    nav a svg { width: 14px; height: 14px; }
+    nav .title { font-family: 'Outfit', sans-serif; font-weight: 700; color: #fff; margin-left: auto; font-size: .95rem; }
+
+    /* ── HERO ── */
+    .portal-hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 6rem 2rem 4rem;
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(ellipse 100% 80% at 50% -10%, rgba(0,180,120,.2) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(0,100,255,.12) 0%, transparent 50%),
+        var(--bg);
+    }
+
+    /* Animated stars */
+    .stars {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .star {
+      position: absolute; width: 2px; height: 2px; background: #fff;
+      border-radius: 50%; animation: twinkle var(--dur) ease-in-out infinite;
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: .8; transform: scale(1.5); }
+    }
+
+    .portal-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(0,180,120,.15); border: 1px solid rgba(0,180,120,.4);
+      border-radius: 100px; padding: .35rem 1rem; font-size: .78rem;
+      color: #6ee7b7; letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: 1.5rem; position: relative;
+    }
+
+    .portal-hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, #6ee7b7 50%, #60a5fa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; max-width: 800px; margin-bottom: 1.2rem;
+      position: relative;
+    }
+
+    .portal-hero p {
+      font-size: 1.05rem; color: var(--muted); max-width: 520px;
+      line-height: 1.7; margin-bottom: 3rem; position: relative;
+    }
+
+    .scroll-cta {
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: rgba(255,255,255,.4); font-size: .78rem; letter-spacing: .12em;
+      text-transform: uppercase; position: relative;
+      animation: floatDown 2s ease-in-out infinite;
+    }
+    .scroll-cta svg { width: 22px; height: 22px; }
+    @keyframes floatDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+
+    /* ── CLIMATE SELECTOR ── */
+    .selector-section {
+      padding: 5rem 2rem 2rem;
+      background: linear-gradient(to bottom, var(--bg), #08101a);
+    }
+    .selector-inner { max-width: 1100px; margin: 0 auto; }
+    .sel-label {
+      font-family: 'Outfit', sans-serif; font-size: .8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .15em; color: #6ee7b7; margin-bottom: .5rem;
+    }
+    .sel-heading {
+      font-family: 'Outfit', sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800; color: #fff; margin-bottom: 2rem;
+    }
+
+    .climate-buttons {
+      display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+    }
+
+    .climate-btn {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .75rem 1.4rem; border-radius: 100px;
+      border: 1px solid var(--border); background: rgba(255,255,255,.04);
+      color: var(--muted); font-size: .88rem; font-weight: 600;
+      cursor: pointer; transition: all .25s; font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+    }
+    .climate-btn:hover { border-color: rgba(255,255,255,.2); color: #fff; background: rgba(255,255,255,.08); }
+    .climate-btn.active { color: #fff; }
+    .climate-btn[data-id="rainforest"].active { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.5); color: #6ee7b7; }
+    .climate-btn[data-id="desert"].active    { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.5); color: #fcd34d; }
+    .climate-btn[data-id="tundra"].active    { background: rgba(147,197,253,.15); border-color: rgba(147,197,253,.5); color: #bfdbfe; }
+    .climate-btn[data-id="savanna"].active   { background: rgba(251,191,36,.15); border-color: rgba(251,191,36,.5); color: #fde68a; }
+    .climate-btn[data-id="temperate"].active { background: rgba(167,139,250,.15); border-color: rgba(167,139,250,.5); color: #c4b5fd; }
+
+    /* ── CLIMATE PANEL ── */
+    .climate-panel { display: none; animation: slideUp .45s ease; }
+    .climate-panel.active { display: block; }
+    @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    .panel-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    }
+    @media (max-width: 700px) { .panel-grid { grid-template-columns: 1fr; } }
+
+    /* BIG IMMERSIVE CARD */
+    .immersive-card {
+      border-radius: 24px; overflow: hidden;
+      border: 1px solid var(--border); position: relative;
+      min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end;
+    }
+
+    .immersive-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8rem; opacity: .25;
+      filter: blur(2px);
+    }
+
+    .immersive-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.2) 60%, transparent 100%);
+    }
+
+    .immersive-content {
+      position: relative; padding: 2rem;
+    }
+    .immersive-content .climate-name {
+      font-family: 'Outfit', sans-serif; font-size: 1.9rem; font-weight: 900; color: #fff;
+      margin-bottom: .4rem; line-height: 1.1;
+    }
+    .immersive-content .climate-tagline {
+      font-size: .9rem; color: rgba(255,255,255,.65); margin-bottom: 1rem; font-style: italic;
+    }
+    .climate-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .climate-tag {
+      padding: .25rem .7rem; border-radius: 100px; font-size: .75rem; font-weight: 600;
+      background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(6px);
+    }
+
+    /* INFO PANEL */
+    .info-panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 1.8rem; display: flex; flex-direction: column; gap: 1.2rem;
+    }
+
+    .stat-block { display: flex; flex-direction: column; gap: .8rem; }
+    .stat-item {
+      display: flex; align-items: center; gap: .8rem;
+      padding: .7rem 1rem; border-radius: 10px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border);
+    }
+    .stat-item .s-icon { font-size: 1.2rem; width: 30px; text-align: center; }
+    .stat-item .s-label { font-size: .8rem; color: var(--muted); flex: 1; }
+    .stat-item .s-value { font-size: .9rem; font-weight: 700; color: #fff; }
+
+    /* WILDLIFE */
+    .wildlife-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .animal-chip {
+      padding: .3rem .7rem; border-radius: 8px;
+      background: rgba(255,255,255,.06); font-size: .82rem; color: #cbd5e0;
+      border: 1px solid var(--border); cursor: default;
+      transition: background .2s;
+    }
+    .animal-chip:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+    .info-panel h4 {
+      font-family: 'Outfit', sans-serif; font-size: .85rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+      margin-bottom: .1rem;
+    }
+
+    /* FUN FACT */
+    .fun-fact {
+      padding: 1rem 1.2rem; border-radius: 12px;
+      background: rgba(255,255,255,.04); border-left: 3px solid;
+      font-size: .88rem; line-height: 1.6; color: #cbd5e0;
+      font-style: italic;
+    }
+
+    /* FULL-WIDTH DESCRIPTION BELOW */
+    .climate-description {
+      grid-column: 1 / -1;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      font-size: .95rem; color: #a0aec0; line-height: 1.8;
+    }
+    .climate-description strong { color: #fff; }
+    .climate-description h3 {
+      font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700;
+      color: #fff; margin-bottom: .8rem;
+    }
+    .desc-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 1rem; margin-top: 1rem; }
+    .desc-item { padding: .9rem 1rem; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid var(--border); }
+    .desc-item .d-icon { font-size: 1.3rem; margin-bottom: .4rem; }
+    .desc-item h5 { font-size: .82rem; font-weight: 700; color: #fff; margin-bottom: .3rem; }
+    .desc-item p { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+
+    /* WORLD MAP DOTS */
+    .map-section {
+      max-width: 1100px; margin: 3rem auto 0; padding: 0 2rem 6rem;
+    }
+    .map-container {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      position: relative; overflow: hidden;
+    }
+    .map-container h3 { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .legend-item { display: flex; align-items: center; gap: .4rem; font-size: .82rem; color: var(--muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" id="nav-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back
+  </a>
+  <span class="title">Task 04 · Climate Travel Portal</span>
+</nav>
+
+<!-- HERO -->
+<div class="portal-hero" id="portal-hero">
+  <div class="stars" id="stars-container"></div>
+
+  <div class="portal-badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    Task 04 · Interactive Portal
+  </div>
+
+  <h1>Explore Earth's<br />Climate Ecosystems</h1>
+
+  <p>Travel the world through 5 incredible climate zones. Each climate creates a unique ecosystem with its own animals, plants, weather, and way of life.</p>
+
+  <div class="scroll-cta">
+    <span>Begin Your Journey</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</div>
+
+<!-- SELECTOR -->
+<div class="selector-section">
+  <div class="selector-inner">
+    <div class="sel-label">Five Climate Zones</div>
+    <div class="sel-heading">Choose a Climate to Explore</div>
+
+    <div class="climate-buttons">
+      <button class="climate-btn active" data-id="rainforest" id="btn-rainforest" onclick="showClimate('rainforest')">🌳 Tropical Rainforest</button>
+      <button class="climate-btn" data-id="desert"    id="btn-desert"    onclick="showClimate('desert')">🏜️ Hot Desert</button>
+      <button class="climate-btn" data-id="tundra"    id="btn-tundra"    onclick="showClimate('tundra')">❄️ Polar Tundra</button>
+      <button class="climate-btn" data-id="savanna"   id="btn-savanna"   onclick="showClimate('savanna')">🌾 Tropical Savanna</button>
+      <button class="climate-btn" data-id="temperate" id="btn-temperate" onclick="showClimate('temperate')">🍂 Temperate Forest</button>
+    </div>
+
+    <!-- ░░ RAINFOREST PANEL ░░ -->
+    <div class="climate-panel active" id="panel-rainforest">
+      <div class="panel-grid">
+        <div class="immersive-card" style="background:#064e3b;">
+          <img src="img-rainforest.png" alt="Tropical Rainforest" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7;" />
+          <div class="immersive-overlay"></div>
+          <div class="immersive-content">
+            <div class="climate-name">Tropical<br/>Rainforest</div>
+            <div class="climate-tagline">"The Lungs of the Earth"</div>
+            <div class="climate-tags">
+              <span class="climate-tag">🌡️ Hot &amp; Humid</span>
+              <span class="climate-tag">🌧️ Rain All Year</span>
+              <span class="climate-tag">🌿 Dense Jungle</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h4>Climate Data</h4>
+          <div class="stat-block">
+            <div class="stat-item"><div class="s-icon">🌡️</div><div class="s-label">Temperature</div><div class="s-value">25–28 °C</div></div>
+            <div class="stat-item"><div class="s-icon">🌧️</div><div class="s-label">Annual Rainfall</div><div class="s-value">2,000–4,000 mm</div></div>
+            <div class="stat-item"><div class="s-icon">💧</div><div class="s-label">Humidity</div><div class="s-value">77–88%</div></div>
+            <div class="stat-item"><div class="s-icon">☀️</div><div class="s-label">Sunshine Hours</div><div class="s-value">6–8 hrs/day</div></div>
+            <div class="stat-item"><div class="s-icon">📍</div><div class="s-label">Found In</div><div class="s-value">Amazon, Congo, SE Asia</div></div>
+          </div>
+          <h4>Wildlife</h4>
+          <div class="wildlife-grid">
+            <span class="animal-chip">🦜 Parrot</span><span class="animal-chip">🐒 Monkey</span>
+            <span class="animal-chip">🐍 Anaconda</span><span class="animal-chip">🐆 Jaguar</span>
+            <span class="animal-chip">🦋 Morpho Butterfly</span><span class="animal-chip">🐸 Poison Dart Frog</span>
+          </div>
+          <div class="fun-fact" style="border-color:#10b981;">
+            🌟 <strong>Did you know?</strong> The Amazon Rainforest produces about <strong>20% of the world's oxygen</strong> and is home to more than 10% of all species on Earth!
+          </div>
+        </div>
+
+        <div class="climate-description">
+          <h3>🌿 Life in the Tropical Rainforest</h3>
+          <p>The tropical rainforest is one of the most <strong>amazing ecosystems</strong> on Earth. It is always warm and wet, so plants grow very fast and very tall. The trees form a thick "canopy" that blocks most sunlight from reaching the ground. Different animals live at different levels of the forest — from the dark forest floor to the bright treetops.</p>
+          <div class="desc-grid">
+            <div class="desc-item"><div class="d-icon">🏔️</div><h5>Layers</h5><p>4 layers: emergent, canopy, understory, and forest floor. Each has different plants and animals.</p></div>
+            <div class="desc-item"><div class="d-icon">🌱</div><h5>Plants</h5><p>Orchids, ferns, bromeliads, and giant trees like the Brazil nut tree and kapok tree.</p></div>
+            <div class="desc-item"><div class="d-icon">👥</div><h5>People</h5><p>Indigenous communities have lived here for thousands of years, using plants for food and medicine.</p></div>
+            <div class="desc-item"><div class="d-icon">⚠️</div><h5>Threats</h5><p>Deforestation for farming and logging is the biggest danger. About 17% of the Amazon has already been destroyed.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ░░ DESERT PANEL ░░ -->
+    <div class="climate-panel" id="panel-desert">
+      <div class="panel-grid">
+        <div class="immersive-card" style="background:#78350f;">
+          <img src="img-desert.png" alt="Hot Desert" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75;" />
+          <div class="immersive-overlay"></div>
+          <div class="immersive-content">
+            <div class="climate-name">Hot<br/>Desert</div>
+            <div class="climate-tagline">"A World of Extremes"</div>
+            <div class="climate-tags">
+              <span class="climate-tag">🔥 Extremely Hot Days</span>
+              <span class="climate-tag">🌵 Very Little Rain</span>
+              <span class="climate-tag">🌙 Cold Nights</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h4>Climate Data</h4>
+          <div class="stat-block">
+            <div class="stat-item"><div class="s-icon">🌡️</div><div class="s-label">Day Temperature</div><div class="s-value">Up to 50°C</div></div>
+            <div class="stat-item"><div class="s-icon">🌙</div><div class="s-label">Night Temperature</div><div class="s-value">As low as 0°C</div></div>
+            <div class="stat-item"><div class="s-icon">🌧️</div><div class="s-label">Annual Rainfall</div><div class="s-value">Less than 250 mm</div></div>
+            <div class="stat-item"><div class="s-icon">💨</div><div class="s-label">Wind</div><div class="s-value">Strong, dry winds</div></div>
+            <div class="stat-item"><div class="s-icon">📍</div><div class="s-label">Found In</div><div class="s-value">Sahara, Arabian, Gobi</div></div>
+          </div>
+          <h4>Wildlife</h4>
+          <div class="wildlife-grid">
+            <span class="animal-chip">🐪 Camel</span><span class="animal-chip">🦎 Lizard</span>
+            <span class="animal-chip">🦂 Scorpion</span><span class="animal-chip">🐍 Rattlesnake</span>
+            <span class="animal-chip">🦅 Hawk</span><span class="animal-chip">🐀 Jerboa</span>
+          </div>
+          <div class="fun-fact" style="border-color:#f59e0b;">
+            🌟 <strong>Did you know?</strong> The Sahara Desert is the <strong>largest hot desert</strong> in the world — almost as big as the entire USA! But it was once a green, wet land about 5,000 years ago.
+          </div>
+        </div>
+
+        <div class="climate-description">
+          <h3>🏜️ Life in the Hot Desert</h3>
+          <p>The hot desert seems empty, but it is actually full of <strong>clever living things</strong>. Plants and animals here have amazing adaptations to survive the extreme heat and dryness. The temperature difference between day and night can be over 30°C — one of the biggest in the world!</p>
+          <div class="desc-grid">
+            <div class="desc-item"><div class="d-icon">🌵</div><h5>Plants</h5><p>Cacti store water in their thick stems. Some desert plants only grow for a few weeks after rare rainstorms.</p></div>
+            <div class="desc-item"><div class="d-icon">🐪</div><h5>Animal Adaptations</h5><p>Camels store fat (not water) in their humps. Many desert animals are nocturnal — they sleep in the day to avoid the heat.</p></div>
+            <div class="desc-item"><div class="d-icon">👥</div><h5>People</h5><p>Nomadic people like the Bedouin have lived in deserts for centuries, following water sources and trading routes.</p></div>
+            <div class="desc-item"><div class="d-icon">💡</div><h5>Fun Fact</h5><p>Deserts are not always sandy. About 80% of deserts are covered in gravel and rock, not sand dunes!</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ░░ TUNDRA PANEL ░░ -->
+    <div class="climate-panel" id="panel-tundra">
+      <div class="panel-grid">
+        <div class="immersive-card" style="background:#0c4a6e;">
+          <img src="img-tundra.png" alt="Polar Tundra" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7;" />
+          <div class="immersive-overlay"></div>
+          <div class="immersive-content">
+            <div class="climate-name">Polar<br/>Tundra</div>
+            <div class="climate-tagline">"The Frozen Wilderness"</div>
+            <div class="climate-tags">
+              <span class="climate-tag">🥶 Bitterly Cold</span>
+              <span class="climate-tag">🌨️ Very Little Snow</span>
+              <span class="climate-tag">🌅 Midnight Sun</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h4>Climate Data</h4>
+          <div class="stat-block">
+            <div class="stat-item"><div class="s-icon">🌡️</div><div class="s-label">Winter Temperature</div><div class="s-value">−34 to −20°C</div></div>
+            <div class="stat-item"><div class="s-icon">☀️</div><div class="s-label">Summer Temperature</div><div class="s-value">3 to 12°C</div></div>
+            <div class="stat-item"><div class="s-icon">🌧️</div><div class="s-label">Annual Precipitation</div><div class="s-value">Less than 250 mm</div></div>
+            <div class="stat-item"><div class="s-icon">💨</div><div class="s-label">Wind</div><div class="s-value">Very strong, 48–97 km/h</div></div>
+            <div class="stat-item"><div class="s-icon">📍</div><div class="s-label">Found In</div><div class="s-value">Alaska, Canada, Siberia</div></div>
+          </div>
+          <h4>Wildlife</h4>
+          <div class="wildlife-grid">
+            <span class="animal-chip">🐻‍❄️ Polar Bear</span><span class="animal-chip">🦊 Arctic Fox</span>
+            <span class="animal-chip">🦌 Caribou</span><span class="animal-chip">🦭 Seal</span>
+            <span class="animal-chip">🐦 Snowy Owl</span><span class="animal-chip">🐋 Beluga Whale</span>
+          </div>
+          <div class="fun-fact" style="border-color:#93c5fd;">
+            🌟 <strong>Did you know?</strong> In summer, the sun in the Arctic can shine for <strong>24 hours a day</strong> — this is called the "Midnight Sun". But in winter, there can be 24 hours of darkness!
+          </div>
+        </div>
+
+        <div class="climate-description">
+          <h3>❄️ Life on the Polar Tundra</h3>
+          <p>The tundra is a vast, flat, <strong>treeless plain</strong> near the North and South Poles. It is one of the coldest and driest places on Earth. Despite this, many animals and even some plants manage to survive here. The ground is frozen all year — this is called <strong>permafrost</strong>.</p>
+          <div class="desc-grid">
+            <div class="desc-item"><div class="d-icon">🌱</div><h5>Plants</h5><p>Only small plants grow here: mosses, lichens, low shrubs, and grasses. Trees cannot survive in the permafrost.</p></div>
+            <div class="desc-item"><div class="d-icon">🐻‍❄️</div><h5>Animal Adaptations</h5><p>Animals have thick fur, layers of fat, and special blood that doesn't freeze easily. Some animals migrate south in winter.</p></div>
+            <div class="desc-item"><div class="d-icon">👥</div><h5>People</h5><p>Indigenous people like the Inuit have lived on the tundra for over 4,000 years, hunting seals, caribou, and fish.</p></div>
+            <div class="desc-item"><div class="d-icon">⚠️</div><h5>Climate Change</h5><p>The Arctic is warming twice as fast as the rest of the world. Melting permafrost releases greenhouse gases, making global warming worse.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ░░ SAVANNA PANEL ░░ -->
+    <div class="climate-panel" id="panel-savanna">
+      <div class="panel-grid">
+        <div class="immersive-card" style="background:#713f12;">
+          <img src="img-savanna.png" alt="Tropical Savanna" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75;" />
+          <div class="immersive-overlay"></div>
+          <div class="immersive-content">
+            <div class="climate-name">Tropical<br/>Savanna</div>
+            <div class="climate-tagline">"The Great African Plains"</div>
+            <div class="climate-tags">
+              <span class="climate-tag">☀️ Warm &amp; Seasonal</span>
+              <span class="climate-tag">🌿 Grasslands</span>
+              <span class="climate-tag">🦁 Big Wildlife</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h4>Climate Data</h4>
+          <div class="stat-block">
+            <div class="stat-item"><div class="s-icon">🌡️</div><div class="s-label">Temperature</div><div class="s-value">20–30°C all year</div></div>
+            <div class="stat-item"><div class="s-icon">🌧️</div><div class="s-label">Annual Rainfall</div><div class="s-value">500–1,500 mm</div></div>
+            <div class="stat-item"><div class="s-icon">📅</div><div class="s-label">Wet Season</div><div class="s-value">4–6 months</div></div>
+            <div class="stat-item"><div class="s-icon">🔥</div><div class="s-label">Dry Season</div><div class="s-value">5–8 months</div></div>
+            <div class="stat-item"><div class="s-icon">📍</div><div class="s-label">Found In</div><div class="s-value">Sub-Saharan Africa, Brazil</div></div>
+          </div>
+          <h4>Wildlife</h4>
+          <div class="wildlife-grid">
+            <span class="animal-chip">🦁 Lion</span><span class="animal-chip">🐘 Elephant</span>
+            <span class="animal-chip">🦒 Giraffe</span><span class="animal-chip">🦓 Zebra</span>
+            <span class="animal-chip">🐆 Cheetah</span><span class="animal-chip">🦏 Rhino</span>
+          </div>
+          <div class="fun-fact" style="border-color:#fbbf24;">
+            🌟 <strong>Did you know?</strong> The African savanna has the <strong>largest land migration on Earth</strong>. Every year, over 2 million wildebeest travel more than 800 km in search of food and water!
+          </div>
+        </div>
+
+        <div class="climate-description">
+          <h3>🌾 Life on the Tropical Savanna</h3>
+          <p>The savanna is a <strong>tropical grassland</strong> with scattered trees. It has two very different seasons: a long, dry season and a wet season with heavy rain. This creates a dramatic cycle — grasses die and burn in the dry season, then grow back quickly when the rains return.</p>
+          <div class="desc-grid">
+            <div class="desc-item"><div class="d-icon">🌳</div><h5>Plants</h5><p>Acacia and baobab trees are common. Grasses can grow very tall during the wet season and become dry and yellow during dry season.</p></div>
+            <div class="desc-item"><div class="d-icon">🔥</div><h5>Natural Fires</h5><p>Grassland fires are a natural part of the savanna. They clear old vegetation and release nutrients back into the soil.</p></div>
+            <div class="desc-item"><div class="d-icon">👥</div><h5>People</h5><p>The Maasai people of Kenya and Tanzania are famous for living alongside wild animals on the savanna for centuries.</p></div>
+            <div class="desc-item"><div class="d-icon">💡</div><h5>Ecosystem</h5><p>Savannas cover about 20% of the Earth's land surface and are home to the most famous large mammals on Earth.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ░░ TEMPERATE PANEL ░░ -->
+    <div class="climate-panel" id="panel-temperate">
+      <div class="panel-grid">
+        <div class="immersive-card" style="background:#312e81;">
+          <img src="img-temperate.png" alt="Temperate Forest" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7;" />
+          <div class="immersive-overlay"></div>
+          <div class="immersive-content">
+            <div class="climate-name">Temperate<br/>Forest</div>
+            <div class="climate-tagline">"Four Beautiful Seasons"</div>
+            <div class="climate-tags">
+              <span class="climate-tag">🍂 4 Seasons</span>
+              <span class="climate-tag">🌡️ Mild Climate</span>
+              <span class="climate-tag">🌲 Deciduous Trees</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h4>Climate Data</h4>
+          <div class="stat-block">
+            <div class="stat-item"><div class="s-icon">🌡️</div><div class="s-label">Summer Temperature</div><div class="s-value">20–30°C</div></div>
+            <div class="stat-item"><div class="s-icon">❄️</div><div class="s-label">Winter Temperature</div><div class="s-value">−5 to 7°C</div></div>
+            <div class="stat-item"><div class="s-icon">🌧️</div><div class="s-label">Annual Rainfall</div><div class="s-value">750–1,500 mm</div></div>
+            <div class="stat-item"><div class="s-icon">📅</div><div class="s-label">Growing Season</div><div class="s-value">6 months</div></div>
+            <div class="stat-item"><div class="s-icon">📍</div><div class="s-label">Found In</div><div class="s-value">Europe, East USA, East Asia</div></div>
+          </div>
+          <h4>Wildlife</h4>
+          <div class="wildlife-grid">
+            <span class="animal-chip">🦌 Deer</span><span class="animal-chip">🐻 Brown Bear</span>
+            <span class="animal-chip">🦊 Fox</span><span class="animal-chip">🦔 Hedgehog</span>
+            <span class="animal-chip">🦉 Owl</span><span class="animal-chip">🐿️ Squirrel</span>
+          </div>
+          <div class="fun-fact" style="border-color:#a78bfa;">
+            🌟 <strong>Did you know?</strong> Deciduous trees drop their leaves in autumn to <strong>save energy</strong> during winter. The beautiful red, orange, and yellow colours happen because the tree stops making green chlorophyll!
+          </div>
+        </div>
+
+        <div class="climate-description">
+          <h3>🍂 Life in the Temperate Forest</h3>
+          <p>The temperate forest has <strong>four clear seasons</strong>: a warm summer, a cold winter, and beautiful spring and autumn in between. Most trees here are "deciduous" — they grow leaves in spring, provide shade in summer, change colour in autumn, and drop leaves in winter. This gives the forest a totally different look each season!</p>
+          <div class="desc-grid">
+            <div class="desc-item"><div class="d-icon">🌸</div><h5>Spring</h5><p>Trees grow new leaves, flowers bloom, and animals wake from hibernation. Baby animals are born.</p></div>
+            <div class="desc-item"><div class="d-icon">☀️</div><h5>Summer</h5><p>The forest is full of green leaves and wildlife. Animals are busy finding food and raising young.</p></div>
+            <div class="desc-item"><div class="d-icon">🍂</div><h5>Autumn</h5><p>Leaves turn golden, red, and orange before falling. Animals prepare for winter by storing food.</p></div>
+            <div class="desc-item"><div class="d-icon">❄️</div><h5>Winter</h5><p>Many trees are bare. Some animals hibernate (deep sleep). Others grow thick fur coats to stay warm.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end selector-inner -->
+</div><!-- end selector-section -->
+
+<!-- MAP LEGEND -->
+<div class="map-section">
+  <div class="map-container">
+    <h3>🗺️ Where Are These Climates Found?</h3>
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Tropical Rainforest</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Hot Desert</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#93c5fd"></div> Polar Tundra</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div> Tropical Savanna</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div> Temperate Forest</div>
+    </div>
+    <div style="margin-top:1.5rem; padding:1rem; background:rgba(255,255,255,.03); border-radius:10px; font-size:.88rem; color:var(--muted); line-height:1.6;">
+      🌍 Earth has many different climate zones. Climate depends on <strong style="color:#fff;">distance from the equator</strong> (latitude), 
+      <strong style="color:#fff;">distance from the ocean</strong>, <strong style="color:#fff;">altitude</strong> (height above sea level), and 
+      <strong style="color:#fff;">ocean currents</strong>. That's why the world is so beautifully diverse!
+    </div>
+  </div>
+</div>
+
+<script>
+  // Generate stars
+  const starsContainer = document.getElementById('stars-container');
+  for (let i = 0; i < 120; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      --dur: ${2 + Math.random() * 3}s;
+      animation-delay: ${Math.random() * 4}s;
+      width: ${Math.random() < 0.3 ? '3px' : '2px'};
+      height: ${Math.random() < 0.3 ? '3px' : '2px'};
+    `;
+    starsContainer.appendChild(star);
+  }
+
+  // Switch climate panels
+  function showClimate(id) {
+    document.querySelectorAll('.climate-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.climate-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    document.getElementById('btn-' + id).classList.add('active');
+  }
+
+  // Scroll animations
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.immersive-card, .info-panel, .climate-description, .map-container').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = `opacity .6s ease ${i * 0.08}s, transform .6s ease ${i * 0.08}s`;
+    io.observe(el);
+  });
+</script>
+</body>
+</html>

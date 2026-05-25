@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Project – Language, Communication & Climate</title>
+  <meta name="description" content="An interactive English project exploring language, dialects, code-switching, weather, climate and world ecosystems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c14;
+      --card-bg: #0f1624;
+      --border: rgba(255,255,255,0.07);
+      --accent1: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #ff6b6b;
+      --accent4: #ffd166;
+      --text: #e8eaf0;
+      --muted: #8892a4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,99,255,.25) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,212,170,.15) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(108,99,255,.15);
+      border: 1px solid rgba(108,99,255,.4);
+      border-radius: 100px;
+      padding: .35rem 1rem;
+      font-size: .8rem;
+      color: #a89cff;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, #a89cff 50%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      max-width: 900px;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    .scroll-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      color: var(--muted);
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint svg { width: 20px; height: 20px; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* ── TASKS GRID ── */
+    .tasks {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      margin-bottom: .75rem;
+    }
+
+    .section-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--card-accent);
+      border-radius: 20px 20px 0 0;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255,255,255,.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      background: var(--card-icon-bg);
+    }
+
+    .card-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .card p {
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--card-accent-text);
+      margin-top: .5rem;
+    }
+
+    .card-btn svg { width: 16px; height: 16px; transition: transform .2s; }
+    .card:hover .card-btn svg { transform: translateX(4px); }
+
+    /* Card color variants */
+    .card:nth-child(1) { --card-accent: #6c63ff; --card-icon-bg: rgba(108,99,255,.15); --card-accent-text: #a89cff; }
+    .card:nth-child(2) { --card-accent: #ff6b6b; --card-icon-bg: rgba(255,107,107,.15); --card-accent-text: #ff9f9f; }
+    .card:nth-child(3) { --card-accent: #00d4aa; --card-icon-bg: rgba(0,212,170,.15); --card-accent-text: #00d4aa; }
+    .card:nth-child(4) { --card-accent: #ffd166; --card-icon-bg: rgba(255,209,102,.15); --card-accent-text: #ffd166; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--muted);
+      font-size: .85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      English Project
+    </div>
+    <h1>Language, Communication &amp; Climate</h1>
+    <p>An interactive journey through linguistics, social language use, and the world's amazing climate systems. Level A2–B2.</p>
+    <div class="scroll-hint">
+      <span>Explore</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </div>
+  </section>
+
+  <section class="tasks">
+    <div class="section-title">Four Tasks</div>
+    <div class="section-heading">Choose a topic to explore</div>
+
+    <div class="grid">
+
+      <a href="task1-social-thread.html" class="card" id="card-task1">
+        <div class="card-icon">💬</div>
+        <div class="card-num">Task 01</div>
+        <h2>Dialects vs Languages – The Social Media Thread</h2>
+        <p>Why are some dialects called "languages"? Explore real examples through an interactive Twitter-style thread.</p>
+        <span class="card-btn">
+          Open Thread
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+
+      <a href="task2-skit.html" class="card" id="card-task2">
+        <div class="card-icon">🎭</div>
+        <div class="card-num">Task 02</div>
+        <h2>Code-Switching – A Short Skit</h2>
+        <p>Watch how people switch between languages and styles in school, at home, and at work. A fun, relatable skit!</p>
+        <span class="card-btn">
+          Read Skit
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+
+      <a href="task3-infographic.html" class="card" id="card-task3">
+        <div class="card-icon">🌦️</div>
+        <div class="card-num">Task 03</div>
+        <h2>Weather vs Climate – Interactive Infographic</h2>
+        <p>Compare and contrast weather and climate, plus two tropical climate types: rainforest vs monsoon.</p>
+        <span class="card-btn">
+          View Infographic
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+
+      <a href="task4-climate-portal.html" class="card" id="card-task4">
+        <div class="card-icon">🌍</div>
+        <div class="card-num">Task 04</div>
+        <h2>Interactive Climate Travel Portal</h2>
+        <p>Step into different climate ecosystems around the world. An immersive, visual travel experience!</p>
+        <span class="card-btn">
+          Start Exploring
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>English Project &nbsp;·&nbsp; Language &amp; Climate Studies &nbsp;·&nbsp; Level A2–B2</p>
+  </footer>
+
+</body>
+</html>
